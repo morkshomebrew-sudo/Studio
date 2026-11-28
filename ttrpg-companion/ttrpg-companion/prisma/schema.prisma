@@ -1,0 +1,593 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  passwordHash  String?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts        Account[]
+  sessions        Session[]
+  ownedCampaigns  Campaign[]       @relation("CampaignOwner")
+  memberships     CampaignMember[]
+  characters      Character[]
+  rolls           RollLog[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  name        String
+  description String?  @db.Text
+  inviteCode  String   @unique @default(cuid())
+  ownerId     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner      User             @relation("CampaignOwner", fields: [ownerId], references: [id])
+  members    CampaignMember[]
+  characters Character[]
+  monsters   Monster[]
+  encounters Encounter[]
+  rolls      RollLog[]
+  poolItems  CampaignPoolItem[]
+  notices    CampaignNotice[]
+  quests     Quest[]
+  figures    CampaignFigure[]
+  media      CampaignMedia[]
+  recaps     SessionRecap[]
+  notes      CampaignNote[]
+  sessionLogs SessionLog[]
+}
+
+model SessionLog {
+  id          String   @id @default(cuid())
+  campaignId  String
+  title       String
+  sessionNum  Int?
+  sessionDate DateTime?
+  status      String   @default("OPEN") // OPEN | CLOSED
+  closedAt    DateTime?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  campaign Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  entries  SessionLogEntry[]
+}
+
+model SessionLogEntry {
+  id                String   @id @default(cuid())
+  sessionLogId      String
+  body              String   @db.Text
+  authorId          String
+  authorName        String
+  authorPortraitUrl String?
+  createdAt         DateTime @default(now())
+
+  sessionLog SessionLog @relation(fields: [sessionLogId], references: [id], onDelete: Cascade)
+}
+
+model CampaignNote {
+  id                String   @id @default(cuid())
+  campaignId        String
+  body              String   @db.Text
+  authorId          String
+  authorName        String
+  authorPortraitUrl String?
+  linkedEntityType  String   @default("NONE") // NONE | QUEST | FIGURE | CHARACTER
+  linkedEntityId    String?
+  linkedEntityName  String?
+  createdAt         DateTime @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+model CampaignMedia {
+  id          String   @id @default(cuid())
+  campaignId  String
+  title       String
+  description String?  @db.Text
+  url         String   @db.Text
+  mediaType   String   @default("IMAGE") // IMAGE | PDF | LINK | VIDEO
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+model SessionRecap {
+  id          String   @id @default(cuid())
+  campaignId  String
+  title       String
+  body        String?  @db.Text
+  sessionDate DateTime?
+  sessionNum  Int?
+  status      String   @default("OPEN") // OPEN | CLOSED
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  closedAt    DateTime?
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  notes       SessionNote[]
+}
+
+model SessionNote {
+  id               String   @id @default(cuid())
+  sessionId        String
+  body             String   @db.Text
+  authorId         String
+  authorName       String
+  authorPortraitUrl String?
+  createdAt        DateTime @default(now())
+  session          SessionRecap @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model CampaignMember {
+  id         String   @id @default(cuid())
+  campaignId String
+  userId     String
+  role       Role     @default(PLAYER)
+  joinedAt   DateTime @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([campaignId, userId])
+}
+
+enum Role {
+  GM
+  PLAYER
+}
+
+model Character {
+  id          String  @id @default(cuid())
+  name        String
+  archetype   String?
+  background  String?
+  portraitUrl String?
+  notes       String? @db.Text
+  isActive    Boolean @default(true)
+
+  level               Int     @default(1)
+  proficiencyBonus    Int?
+  spellcastingAbility String?
+  spellAttackBonus    Int?
+  spellSaveDC         Int?
+
+  baseSpeed       Int     @default(30)
+  inspiration     Boolean @default(false)
+
+  resistances     String[]
+  immunities      String[]
+  vulnerabilities String[]
+
+  ownerId    String
+  campaignId String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  owner    User     @relation(fields: [ownerId], references: [id])
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  attributes     CharacterAttribute[]
+  resources      CharacterResource[]
+  spellSlots     SpellSlotLevel[]
+  actions        Action[]
+  classAbilities ClassAbility[]
+  spells         Spell[]
+  rolls          RollLog[]
+  initiative     InitiativeEntry[]
+  skillProfs     CharacterSkillProf[]
+  inventoryItems InventoryItem[]
+  claimedPoolItems CampaignPoolItem[] @relation("ClaimedItems")
+  heldQuestItems   QuestItem[]        @relation("QuestItemHolder")
+}
+
+model CharacterAttribute {
+  id               String  @id @default(cuid())
+  characterId      String
+  name             String
+  value            Int     @default(0)
+  modifier         Int?
+  modifierOverride Boolean @default(false)
+  sortOrder        Int     @default(0)
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+}
+
+model CharacterResource {
+  id           String @id @default(cuid())
+  characterId  String
+  name         String
+  currentValue Int    @default(0)
+  maxValue     Int    @default(0)
+  sortOrder    Int    @default(0)
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+}
+
+model SpellSlotLevel {
+  id          String @id @default(cuid())
+  characterId String
+  level       Int
+  total       Int    @default(0)
+  used        Int    @default(0)
+  sortOrder   Int    @default(0)
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  @@unique([characterId, level])
+}
+
+model CharacterSkillProf {
+  id          String      @id @default(cuid())
+  characterId String
+  skillName   String
+  proficiency Proficiency @default(NONE)
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  @@unique([characterId, skillName])
+}
+
+enum Proficiency {
+  NONE
+  PROFICIENT
+  EXPERTISE
+}
+
+model InventoryItem {
+  id          String  @id @default(cuid())
+  characterId String
+  name        String
+  description String? @db.Text
+  quantity    Int     @default(1)
+  weight      Float?
+  equipped    Boolean @default(false)
+  imageUrl    String?
+  tier          String? // Common, Uncommon, Rare, Very Rare, Legendary, Mythic, Relic, Artifact, Primordial, Divine, Celestial
+  charges       Int?    // current charges
+  maxCharges    Int?    // max charges
+  rechargeRule  String? // display only: "At dawn", "1d6 at dawn", etc.
+  statBonuses   Json?   // [{stat: "Spell Save DC", bonus: 1}, {stat: "AC", bonus: 2}, ...]
+  questId       String? // links this item to a quest as a quest item
+  sortOrder     Int     @default(0)
+
+  character  Character   @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  actions    Action[]
+  itemSpells ItemSpell[]
+  quest      Quest?      @relation("InventoryQuestItems", fields: [questId], references: [id], onDelete: SetNull)
+}
+
+model Action {
+  id            String   @id @default(cuid())
+  name          String
+  description   String?  @db.Text
+  rollFormula   String?
+  damageFormula String?
+  damageType    String?
+  range         String?
+  resourceCost  String?
+  tags          String[]
+  sortOrder     Int      @default(0)
+  spellSlotLevel Int?
+  proficiency   String   @default("NONE")
+  actionType    String   @default("ACTION") // ACTION | BONUS_ACTION | REACTION
+
+  characterId     String?
+  monsterId       String?
+  inventoryItemId String?
+
+  character     Character?     @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  monster       Monster?       @relation(fields: [monsterId], references: [id], onDelete: Cascade)
+  inventoryItem InventoryItem? @relation(fields: [inventoryItemId], references: [id], onDelete: SetNull)
+  rolls         RollLog[]
+}
+
+
+model Spell {
+  id             String   @id @default(cuid())
+  characterId    String
+  name           String
+  spellLevel     Int      @default(0)   // 0 = cantrip
+  school         String?
+  castingTime    String?
+  duration       String?
+  range          String?
+  description    String?  @db.Text
+  // Damage / effect
+  damageFormula  String?
+  damageType     String?
+  // Upcast: extra damage dice per slot level above base
+  upcastFormula  String?
+  // Save
+  saveType       String?   // "DC" | "ATTACK"
+  saveAttribute  String?   // "DEX", "CON", etc.
+  // Flags
+  concentration  Boolean  @default(false)
+  ritual         Boolean  @default(false)
+  aoe            Boolean  @default(false)
+  aoeShape       String?
+  verbal         Boolean  @default(true)
+  somatic        Boolean  @default(true)
+  material       Boolean  @default(false)
+  materialDesc   String?
+  sortOrder      Int      @default(0)
+
+  character  Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+}
+model ClassAbility {
+  id          String   @id @default(cuid())
+  name        String
+  description String?  @db.Text
+  uses        Int?
+  maxUses     Int?
+  recharge    String?
+  sortOrder   Int      @default(0)
+  characterId String
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+}
+
+model Monster {
+  id         String  @id @default(cuid())
+  name       String
+  imageUrl   String?
+  notes      String? @db.Text
+  campaignId String
+  stats      Json    @default("{}")
+  maxHp      Int     @default(10)
+
+  baseSpeed       Int     @default(30)
+  inspiration     Boolean @default(false)
+
+  resistances     String[]
+  immunities      String[]
+  vulnerabilities String[]
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  campaign          Campaign               @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  actions           Action[]
+  participants      EncounterParticipant[]
+  initiativeEntries InitiativeEntry[]
+}
+
+model Encounter {
+  id         String  @id @default(cuid())
+  name       String
+  campaignId String
+  isActive   Boolean @default(true)
+  round      Int     @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  campaign     Campaign               @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  participants EncounterParticipant[]
+  initiative   InitiativeEntry[]
+}
+
+model EncounterParticipant {
+  id          String  @id @default(cuid())
+  encounterId String
+  monsterId   String?
+  label       String
+  currentHp   Int     @default(10)
+  maxHp       Int     @default(10)
+  sortOrder   Int     @default(0)
+
+  encounter Encounter @relation(fields: [encounterId], references: [id], onDelete: Cascade)
+  monster   Monster?  @relation(fields: [monsterId], references: [id])
+  initiativeEntries InitiativeEntry[]
+}
+
+model InitiativeEntry {
+  id            String  @id @default(cuid())
+  encounterId   String
+  characterId   String?
+  monsterId     String?
+  participantId String?
+  label         String
+  initiative    Int     @default(0)
+  isCurrent     Boolean @default(false)
+  sortOrder     Int     @default(0)
+
+  encounter   Encounter            @relation(fields: [encounterId], references: [id], onDelete: Cascade)
+  character   Character?           @relation(fields: [characterId], references: [id])
+  monster     Monster?             @relation(fields: [monsterId], references: [id], onDelete: SetNull)
+  participant EncounterParticipant? @relation(fields: [participantId], references: [id], onDelete: SetNull)
+}
+
+model RollLog {
+  id          String   @id @default(cuid())
+  campaignId  String
+  characterId String?
+  actionId    String?
+  userId      String?
+  actorLabel  String
+  formula     String
+  diceResults Json
+  total       Int
+  damageType  String?
+  notes       String?
+  rolledAt    DateTime @default(now())
+
+  campaign  Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  character Character? @relation(fields: [characterId], references: [id])
+  action    Action?    @relation(fields: [actionId], references: [id])
+  user      User?      @relation(fields: [userId], references: [id])
+}
+
+// ─── Campaign Pool ─────────────────────────────────────────────────────────────
+
+model CampaignPoolItem {
+  id          String   @id @default(cuid())
+  campaignId  String
+  name        String
+  description String?  @db.Text
+  quantity    Int      @default(1)
+  weight      Float?
+  published   Boolean  @default(false)
+  claimedBy   String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  campaign      Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  claimedByChar Character? @relation("ClaimedItems", fields: [claimedBy], references: [id], onDelete: SetNull)
+  actions       CampaignPoolAction[]
+}
+
+model CampaignPoolAction {
+  id            String  @id @default(cuid())
+  poolItemId    String
+  name          String
+  description   String? @db.Text
+  rollFormula   String?
+  damageFormula String?
+  damageType    String?
+  range         String?
+  tags          String[]
+
+  poolItem CampaignPoolItem @relation(fields: [poolItemId], references: [id], onDelete: Cascade)
+}
+
+model CampaignNotice {
+  id         String   @id @default(cuid())
+  campaignId String
+  title      String
+  body       String   @db.Text
+  pinned     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+// ─── Quests ───────────────────────────────────────────────────────────────────
+
+model Quest {
+  id          String   @id @default(cuid())
+  campaignId  String
+  name        String
+  description String?  @db.Text
+  status      String   @default("ACTIVE") // ACTIVE | INACTIVE
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  campaign  Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  items          QuestItem[]
+  notes          QuestNote[]
+  inventoryItems InventoryItem[] @relation("InventoryQuestItems")
+}
+
+model QuestItem {
+  id          String   @id @default(cuid())
+  questId     String
+  name        String
+  description String?  @db.Text
+  imageUrl    String?
+  heldBy      String?  // characterId of holder
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  quest      Quest      @relation(fields: [questId], references: [id], onDelete: Cascade)
+  heldByChar Character? @relation("QuestItemHolder", fields: [heldBy], references: [id], onDelete: SetNull)
+}
+
+model QuestNote {
+  id         String   @id @default(cuid())
+  questId    String
+  authorName String
+  content    String   @db.Text
+  createdAt  DateTime @default(now())
+
+  quest Quest @relation(fields: [questId], references: [id], onDelete: Cascade)
+}
+
+// ─── Item Spells ──────────────────────────────────────────────────────────────
+
+model ItemSpell {
+  id              String  @id @default(cuid())
+  inventoryItemId String
+  name            String
+  description     String? @db.Text
+  damageFormula   String?
+  damageType      String?
+  saveType        String? // DC | ATTACK
+  saveAttribute   String?
+  chargesRequired Int     @default(1)
+  usesPerDay      Int?
+  usesUsed        Int     @default(0)
+  sortOrder       Int     @default(0)
+
+  inventoryItem InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+}
+
+// ─── Campaign Figures (Dossier) ───────────────────────────────────────────────
+
+model CampaignFigure {
+  id          String   @id @default(cuid())
+  campaignId  String
+  name        String
+  imageUrl    String?
+  status      String   @default("UNKNOWN") // UNKNOWN | ACTIVE | DECEASED | ALLY
+  category    String   @default("NPC")     // NPC (simplified — no longer used in UI)
+  isPublished Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  campaign Campaign             @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  notes    CampaignFigureNote[]
+}
+
+model CampaignFigureNote {
+  id         String   @id @default(cuid())
+  figureId   String
+  authorName String
+  content    String   @db.Text
+  createdAt  DateTime @default(now())
+
+  figure CampaignFigure @relation(fields: [figureId], references: [id], onDelete: Cascade)
+}
