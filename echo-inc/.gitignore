@@ -1,0 +1,9 @@
+node_modules/
+dist/
+backend/data/
+*.log
+.DS_Store
+
+# Live app data used by Docker (SQLite db, recordings, exports) - never commit
+/data/
+*.zip

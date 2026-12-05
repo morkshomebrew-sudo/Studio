@@ -1,0 +1,14 @@
+services:
+  echoink:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: echoink
+    ports:
+      - "4310:4310"
+    volumes:
+      # Persists the SQLite database and any exported files across
+      # container restarts/rebuilds. Change the left side if you'd rather
+      # point this at a specific folder on the host, e.g. D:\echoink-data.
+      - ./data:/app/backend/data
+    restart: unless-stopped

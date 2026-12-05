@@ -1,0 +1,146 @@
+.dashboard {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 56px 32px 80px;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 6px;
+}
+
+.dashboard h1 {
+  font-size: 32px;
+}
+
+.dashboard-error {
+  color: var(--warn);
+  background: rgba(201, 122, 93, 0.1);
+  border: 1px solid rgba(201, 122, 93, 0.3);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+}
+
+.empty-shelf {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: 48px;
+  text-align: center;
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.spine-card {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  padding: 0;
+  color: var(--text);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.spine-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--text-faint);
+}
+
+.spine-band {
+  height: 8px;
+}
+
+.spine-body {
+  padding: 18px 18px 20px;
+}
+
+.spine-title {
+  font-size: 19px;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+
+.spine-author {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+
+.spine-stats {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.spine-audiobook {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin: 8px 0 0;
+}
+
+/* Modal */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 10, 13, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.modal {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: 380px;
+}
+
+.modal h2 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.modal-hint {
+  font-size: 13px;
+  margin: 0 0 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.field input {
+  width: 100%;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}

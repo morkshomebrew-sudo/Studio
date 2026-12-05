@@ -1,0 +1,46 @@
+.pnav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.pnav-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px 0;
+}
+
+.pnav-back {
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.pnav-title {
+  font-size: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pnav-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px 18px 0;
+}
+
+.pnav-tab {
+  font-size: 13px;
+  color: var(--text-dim);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-bottom: 2px solid transparent;
+}
+
+.pnav-tab:hover {
+  color: var(--text);
+}
+
+.pnav-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}

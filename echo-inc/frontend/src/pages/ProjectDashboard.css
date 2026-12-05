@@ -1,0 +1,161 @@
+.pd-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.pd-body {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+  width: 100%;
+}
+
+.pd-grid {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.pd-cover {
+  width: 120px;
+  height: 170px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.pd-stats {
+  flex: 1;
+}
+
+.pd-wordcount {
+  font-size: 22px;
+  margin: 0 0 18px;
+}
+
+.pd-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pd-progress-label {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  width: 68px;
+  flex-shrink: 0;
+}
+
+.pd-progress-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--border-soft);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.pd-progress-fill {
+  height: 100%;
+  background: var(--accent-ink);
+}
+
+.pd-progress-fill.accent-warm {
+  background: var(--accent);
+}
+
+.pd-progress-pct {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  width: 32px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.pd-metrics {
+  display: flex;
+  gap: 24px;
+  margin-top: 18px;
+}
+
+.pd-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pd-metric-value {
+  font-size: 16px;
+}
+
+.pd-metric-label {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.pd-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.pd-action-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.pd-action-card:hover {
+  border-color: var(--text-faint);
+}
+
+.pd-action-card.done {
+  opacity: 0.7;
+}
+
+.pd-action-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
+.pd-attention h2 {
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: var(--text-dim);
+}
+
+.pd-attention-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.pd-attention-item {
+  font-size: 12.5px;
+  color: var(--warn);
+  background: rgba(201, 122, 93, 0.1);
+  border: 1px solid rgba(201, 122, 93, 0.3);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+@media (max-width: 520px) {
+  .pd-grid {
+    flex-direction: column;
+  }
+  .pd-actions {
+    grid-template-columns: 1fr;
+  }
+}
