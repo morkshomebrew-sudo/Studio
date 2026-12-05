@@ -1,0 +1,64 @@
+// prisma/schema.prisma
+// Recipe-It's own schema. Connects to the shared ttrpg_companion database
+// but only owns the RecipeBook and RecipeBookPage tables.
+//
+// authorId is nullable now — ready to link to tabletop's User table
+// when shared auth is implemented across *.morkusporkus.com.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model RecipeBook {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+
+  // Book metadata
+  title       String
+  description String?  @db.Text
+  authorName  String?           // free-text for now
+  authorId    String?           // future: FK to tabletop's User.id
+  coverImage  String?
+
+  // Layout settings
+  pageSize    String   @default("letter")
+  accentColor String   @default("#c17b3f")
+
+  // Visibility
+  isPublic    Boolean  @default(true)
+  viewCount   Int      @default(0)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  recipes     RecipeBookPage[]
+
+  @@index([isPublic, createdAt(sort: Desc)])
+  @@index([slug])
+  @@index([authorId])
+}
+
+model RecipeBookPage {
+  id           String   @id @default(cuid())
+  bookId       String
+
+  title        String
+  description  String?  @db.Text
+  ingredients  String[]
+  instructions String[]
+  notes        String?  @db.Text
+  imageUrl     String?
+  templateId   String   @default("classic")
+  sortOrder    Int      @default(0)
+
+  createdAt    DateTime @default(now())
+
+  book         RecipeBook @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId, sortOrder])
+}

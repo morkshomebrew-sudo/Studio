@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #fdf7f0; color: #2a1f14; font-family: 'Crimson Text', Georgia, serif; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c4a882; border-radius: 3px; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .print-page { page-break-after: always; break-after: page; }
+}

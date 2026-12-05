@@ -1,0 +1,35 @@
+# recipe-it/docker-compose.yml
+#
+# Standalone compose for Recipe-It.
+# Joins the existing tabletop infrastructure as external resources —
+# does NOT manage the db or network, just connects to them.
+#
+# Prerequisites (must already be running):
+#   - ttrpg_db container     (postgres, from tabletop's compose)
+#   - ttrpg_network          (bridge network, from tabletop's compose)
+#
+# To start:
+#   docker compose up -d --build
+#
+# Cloudflare Tunnel: add recipes.morkusporkus.com → http://localhost:3001
+
+services:
+  recipe-it:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: recipe_it_app
+    restart: unless-stopped
+    environment:
+      # Connects to the shared ttrpg_db container on the shared network.
+      # Uses the same credentials as tabletop — same DB, separate tables.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ttrpg}:${POSTGRES_PASSWORD}@ttrpg_db:5432/${POSTGRES_DB:-ttrpg_companion}
+      NODE_ENV: production
+    ports:
+      - "3001:3000"
+    networks:
+      - ttrpg-companion_ttrpg_network
+
+networks:
+  ttrpg-companion_ttrpg_network:
+    external: true
